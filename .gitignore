@@ -22,3 +22,6 @@ keystore.properties
 
 # Local working files.
 ai/
+
+# Per-user tool settings.
+.claude/
