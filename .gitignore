@@ -19,3 +19,6 @@ keys/
 *.jks
 *.keystore
 keystore.properties
+
+# Local working files.
+ai/
