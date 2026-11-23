@@ -20,10 +20,6 @@ Builds:
     versionCode: 10
     commit: v1.1.0
     subdir: app
-    sudo:
-      - apt-get update
-      - apt-get install -y -t trixie openjdk-21-jdk-headless
-      - update-java-alternatives -a
     gradle:
       - yes
     prebuild: sed -i -e '/foojay-resolver/d' ../settings.gradle.kts
