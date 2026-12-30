@@ -1,8 +1,8 @@
 name: Desktop
 
-# Builds the Windows .msi and macOS .dmg (each needs its own OS) and runs the desktop tests.
-# On a v* tag, also attaches both installers and their SHA-256 checksums to that tag's
-# GitHub Release, which scripts/publish-release.sh creates.
+# Builds the Windows .msi, the macOS .dmg and the Linux .deb and .tar.gz (each needs its own OS)
+# and runs the desktop tests. On a v* tag, also attaches the installers and their SHA-256
+# checksums to that tag's GitHub Release, which scripts/publish-release.sh creates.
 
 on:
   pull_request:
@@ -23,7 +23,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # Linux is pinned: the .deb depends on the library package names of the Ubuntu it is
+        # built on (24.04 names, also used by Debian 13). The .tar.gz has no such dependency.
+        os: [windows-latest, macos-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
@@ -41,17 +43,47 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Desktop tests and installer
+        if: runner.os != 'Linux'
         run: ./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test :desktop:packageDistributionForCurrentOS
+
+      # Xvfb gives the tests a display. createDistributable is the app folder for the .tar.gz.
+      - name: Desktop tests and installer (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb fakeroot
+          xvfb-run -a ./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test :desktop:packageDistributionForCurrentOS :desktop:createDistributable
 
       # Same naming as the APK (CountingEdge-<version>.apk), without the space in "Counting Edge".
       - name: Collect installer
         run: |
           version="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' app/build.gradle.kts | head -n1)"
           mkdir dist
-          for f in desktop/build/compose/binaries/main/dmg/*.dmg desktop/build/compose/binaries/main/msi/*.msi; do
+          for f in desktop/build/compose/binaries/main/dmg/*.dmg desktop/build/compose/binaries/main/msi/*.msi desktop/build/compose/binaries/main/deb/*.deb; do
             if [[ -f "$f" ]]; then cp "$f" "dist/CountingEdge-${version}.${f##*.}"; fi
           done
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            tar -C desktop/build/compose/binaries/main/app --owner=0 --group=0 \
+              --transform 's,^Counting Edge,CountingEdge,' \
+              -czf "dist/CountingEdge-${version}-linux-x64.tar.gz" "Counting Edge"
+          fi
           ls -l dist
+
+      # Installs the .deb and unpacks the .tar.gz, then starts each one. "timeout" ends a healthy
+      # app after 20 seconds with exit code 124; anything else means it quit or crashed.
+      - name: Start the Linux app
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-deb --info dist/*.deb
+          sudo apt-get install -y ./dist/*.deb
+          dpkg -L counting-edge | grep -v /runtime/
+          cat /opt/counting-edge/lib/*.desktop
+          mkdir portable && tar -C portable -xzf dist/*.tar.gz
+          for app in "/opt/counting-edge/bin/Counting Edge" "portable/CountingEdge/bin/Counting Edge"; do
+            status=0
+            timeout 20 xvfb-run -a "$app" || status=$?
+            if [[ $status -ne 124 ]]; then echo "$app exited with $status" >&2; exit 1; fi
+          done
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
