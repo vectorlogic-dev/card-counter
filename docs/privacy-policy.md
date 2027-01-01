@@ -1,6 +1,6 @@
 # Privacy Policy for Counting Edge: Card Counter
 
-Effective date: December 1, 2026
+Effective date: January 2, 2027
 
 Counting Edge: Card Counter ("the app") is provided by the developer of this app ("we", "us", "our"). This Privacy Policy explains how data is handled when you use the app.
 
@@ -9,7 +9,7 @@ Counting Edge: Card Counter ("the app") is provided by the developer of this app
 - The app does not require account creation.
 - The app does not run its own backend server.
 - Core app usage is local to your device. Session data and practice results are stored only on your device.
-- The app makes no network connections, on Android, Windows or Mac.
+- The app makes no network connections, on Android, Windows, Mac or Linux.
 
 ## Data We Handle
 
@@ -35,8 +35,9 @@ Where it is stored:
 - Android: in the app's private SharedPreferences storage, which other apps can't read. It is excluded from Android cloud backup and device-to-device transfer.
 - Windows: in two small text files in `%APPDATA%\CountingEdge` (usually `C:\Users\<you>\AppData\Roaming\CountingEdge`).
 - Mac: in two small text files in `~/Library/Application Support/CountingEdge`.
+- Linux: in two small text files in `~/.local/share/CountingEdge`, or in `$XDG_DATA_HOME/CountingEdge` if you set that variable.
 
-The app never sends this data anywhere. On Windows and Mac the files belong to your user account like other documents in your home folder, so your computer's own backups (such as Time Machine) may include them.
+The app never sends this data anywhere. On Windows, Mac and Linux the files belong to your user account like other documents in your home folder, so your computer's own backups (such as Time Machine) may include them.
 We do not operate a remote database for this data.
 
 ## How Data Is Used
@@ -58,11 +59,11 @@ Session data stays on your device until you reset it in the app, clear the app's
 
 Practice results stay on your device until you tap Clear stats on the Practice Stats screen, clear the app's data, or uninstall the app. The app keeps at most the latest 500 drills and 500 quiz rounds and drops older ones.
 
-On Windows and Mac, Reset and Clear stats work the same way, but uninstalling the app leaves its saved files in place so a reinstall keeps your progress. Delete the `CountingEdge` folder listed above to remove them.
+On Windows, Mac and Linux, Reset and Clear stats work the same way, but uninstalling the app leaves its saved files in place so a reinstall keeps your progress. Delete the `CountingEdge` folder listed above to remove them.
 
 ## Security
 
-We rely on the standard security of your operating system (Android, Windows or macOS). No method of transmission or storage is 100% secure.
+We rely on the standard security of your operating system (Android, Windows, macOS or Linux). No method of transmission or storage is 100% secure.
 
 ## Children's Privacy
 

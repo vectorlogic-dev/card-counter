@@ -1,0 +1,3 @@
+* True count drill in Drill Mode: turn a running count and the decks left into a true count, with the working shown after each answer
+* Help explains Drill Mode
+* Also available for Linux from GitHub Releases, next to Windows and Mac

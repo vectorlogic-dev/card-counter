@@ -1,14 +1,14 @@
-# Counting Edge: Card Counter (Android, Windows, macOS)
+# Counting Edge: Card Counter (Android, Windows, macOS, Linux)
 
-Counting Edge: Card Counter is a Compose Multiplatform training app for live card-count practice, on Android and as a desktop app for Windows and macOS.
+Counting Edge: Card Counter is a Compose Multiplatform training app for live card-count practice, on Android and as a desktop app for Windows, macOS and Linux.
 It supports multiple counting systems, rule-aware strategy guidance, and a compact one-screen workflow.
 
 [![Donate on Ko-fi](https://img.shields.io/badge/Donate-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/countingedge)
 
 ## Current Release
-- Version: `1.2.0`
-- Version code: `11`
-- Distribution: [GitHub Releases](https://github.com/vectorlogic-dev/card-counter/releases) + [blackjackcounter.app](https://blackjackcounter.app): an APK for Android, plus a Windows `.msi` and a macOS `.dmg` (Apple silicon) from v1.2.0
+- Version: `1.3.0`
+- Version code: `12`
+- Distribution: [GitHub Releases](https://github.com/vectorlogic-dev/card-counter/releases) + [blackjackcounter.app](https://blackjackcounter.app): an APK for Android, plus a Windows `.msi` and a macOS `.dmg` (Apple silicon) from v1.2.0, and a Linux `.deb` and `.tar.gz` from v1.3.0
 - Website: [blackjackcounter.app](https://blackjackcounter.app)
 
 ## 30-Second Setup Checklist
@@ -251,7 +251,7 @@ It is a simplified training estimate.
 - Material 3
 - MVVM (`ViewModel` + `StateFlow`)
 - Local state only (no backend, no database)
-- Session state (running count, shoe depth, recent cards, selected system, table rules) is saved on the device and restored on the next launch: SharedPreferences on Android (excluded from cloud backup and device transfer), `.properties` files in the user's app-data folder on Windows and macOS
+- Session state (running count, shoe depth, recent cards, selected system, table rules) is saved on the device and restored on the next launch: SharedPreferences on Android (excluded from cloud backup and device transfer), `.properties` files in the user's app-data folder on Windows, macOS and Linux
 
 ## Requirements
 - Android Studio (latest stable recommended)
@@ -319,7 +319,7 @@ Platform code:
 
 ## Download
 
-Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). From v1.2.0 each release also carries a Windows `.msi` and a macOS `.dmg` (Apple silicon), built by [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml). Releases after v1.2.0 also carry 64-bit Linux builds: a `.deb` (Ubuntu 24.04, Debian 13 and newer) and a portable `.tar.gz`. The Windows and macOS installers aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch; [blackjackcounter.app/download](https://blackjackcounter.app/download) has the steps. To install on Android:
+Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). From v1.2.0 each release also carries a Windows `.msi` and a macOS `.dmg` (Apple silicon), built by [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml). From v1.3.0 there are also 64-bit Linux builds: a `.deb` (Ubuntu 24.04, Debian 13 and newer) and a portable `.tar.gz`. The Windows and macOS installers aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch; [blackjackcounter.app/download](https://blackjackcounter.app/download) has the steps. To install on Android:
 
 1. Download the `.apk` file onto your device.
 2. Allow installation from unknown sources for your browser/file manager (one-time Android prompt).
