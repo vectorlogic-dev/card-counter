@@ -3,8 +3,10 @@ package com.vectorlogic.blackjackcounter.desktop
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -14,6 +16,7 @@ import androidx.compose.ui.window.rememberWindowState
 import com.vectorlogic.blackjackcounter.data.persistence.KeyValuePracticeStatsStore
 import com.vectorlogic.blackjackcounter.data.persistence.KeyValueSessionPersister
 import com.vectorlogic.blackjackcounter.presentation.counter.CounterScreen
+import com.vectorlogic.blackjackcounter.presentation.counter.CounterShortcuts
 import com.vectorlogic.blackjackcounter.ui.theme.BlackjackCounterTheme
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
@@ -33,6 +36,8 @@ fun main() {
     val statsStore = KeyValuePracticeStatsStore(
         PropertiesKeyValueStore(dataDir.resolve("${KeyValuePracticeStatsStore.STORE_NAME}.properties"))
     )
+    val shortcuts = CounterShortcuts()
+    val keyboard = CounterKeyboard(shortcuts::send)
 
     application {
         val windowState = rememberWindowState(
@@ -40,10 +45,18 @@ fun main() {
             position = WindowPosition(Alignment.Center)
         )
         val icon = remember { appIcon() }
-        Window(onCloseRequest = ::exitApplication, title = "Counting Edge", icon = icon, state = windowState) {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "Counting Edge",
+            icon = icon,
+            state = windowState,
+            onKeyEvent = { event -> event.awtEventOrNull?.let(keyboard::onKeyEvent) ?: false }
+        ) {
             LaunchedEffect(Unit) { window.minimumSize = MinimumWindowSize }
+            val windowFocused = LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(windowFocused) { if (!windowFocused) keyboard.releaseAll() }
             BlackjackCounterTheme {
-                CounterScreen(persister = persister, statsStore = statsStore)
+                CounterScreen(persister = persister, statsStore = statsStore, shortcuts = shortcuts)
             }
         }
     }

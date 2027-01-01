@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +44,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun CounterScreen(
     persister: SessionPersister? = null,
-    statsStore: PracticeStatsStore? = null
+    statsStore: PracticeStatsStore? = null,
+    /** Set where there is a keyboard to count with; also shows the keys on the pad and in Help. */
+    shortcuts: CounterShortcuts? = null
 ) {
     val viewModel: CounterViewModel = viewModel(
         factory = remember(persister) { CounterViewModel.provideFactory(persister) }
@@ -68,6 +71,29 @@ fun CounterScreen(
     val requestReset = {
         val hasProgress = state.seenCards.isNotEmpty() || state.decksRemaining < state.totalDecks
         if (hasProgress) showResetConfirm = true else viewModel.resetCount()
+    }
+
+    // Anything that opens over the counter belongs in this list: while it is up, key presses are
+    // meant for it, not for the shoe.
+    val counterInFront = {
+        !(menuExpanded || showSystemSelector || showRulesDialog || showHelpDialog ||
+            showStrategyChartDialog || showDrillDialog || showQuizDialog || showStatsDialog ||
+            showResetConfirm || viewModel.uiState.value.showCheatSheet)
+    }
+    if (shortcuts != null) {
+        DisposableEffect(shortcuts, viewModel) {
+            shortcuts.receiver = { shortcut ->
+                counterInFront().also { inFront ->
+                    if (inFront) {
+                        when (shortcut) {
+                            is CounterShortcut.Card -> viewModel.onCardSeen(shortcut.rank)
+                            CounterShortcut.Undo -> viewModel.undoLastCard()
+                        }
+                    }
+                }
+            }
+            onDispose { shortcuts.receiver = null }
+        }
     }
 
     // The chart replaces the main content, so system back should close it, not the app.
@@ -108,6 +134,7 @@ fun CounterScreen(
             onDrillClick = { showDrillDialog = true },
             onQuizClick = { showQuizDialog = true },
             onStatsClick = { showStatsDialog = true },
+            showKeyboardHint = shortcuts != null,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
         )
 
@@ -208,7 +235,8 @@ fun CounterScreen(
             ) {
                 HelpDialogContent(
                     countingSystemGuides = viewModel.countingSystemGuides,
-                    tableRules = state.tableRules
+                    tableRules = state.tableRules,
+                    showKeyboard = shortcuts != null
                 )
             }
         }

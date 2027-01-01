@@ -47,6 +47,7 @@ fun CountButtonsRow(
     onFaceCardsSelected: () -> Unit,
     onUndo: () -> Unit,
     modifier: Modifier = Modifier,
+    showKeyboardHint: Boolean = false,
     compact: Boolean = false
 ) {
     val sectionSpacing = if (compact) 4.dp else 6.dp
@@ -90,7 +91,9 @@ fun CountButtonsRow(
                 )
                 if (latestCardLabels.isEmpty()) {
                     Text(
-                        text = stringResource(Res.string.count_pad_hint),
+                        text = stringResource(
+                            if (showKeyboardHint) Res.string.count_pad_hint_keyboard else Res.string.count_pad_hint
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

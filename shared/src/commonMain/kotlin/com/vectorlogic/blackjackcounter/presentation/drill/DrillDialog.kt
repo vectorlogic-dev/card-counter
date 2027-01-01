@@ -47,16 +47,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import com.vectorlogic.blackjackcounter.resources.*
 import org.jetbrains.compose.resources.StringResource
 import com.vectorlogic.blackjackcounter.data.counting.CountingSystem
+import com.vectorlogic.blackjackcounter.domain.drill.DeckEstimate
 import com.vectorlogic.blackjackcounter.domain.drill.DrillConfig
 import com.vectorlogic.blackjackcounter.domain.drill.DrillEngine
+import com.vectorlogic.blackjackcounter.domain.drill.DrillMode
 import com.vectorlogic.blackjackcounter.domain.drill.DrillResult
 import com.vectorlogic.blackjackcounter.domain.drill.DrillSize
 import com.vectorlogic.blackjackcounter.domain.drill.DrillSpeed
+import com.vectorlogic.blackjackcounter.domain.drill.TrueCountDrill
+import com.vectorlogic.blackjackcounter.domain.drill.TrueCountRound
 import com.vectorlogic.blackjackcounter.domain.model.CardRank
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-private enum class DrillPhase { SETUP, COUNTDOWN, RUNNING, INPUT, RESULT }
+/** A running count drill goes through the middle four; a true count round stays in TRUE_COUNT. */
+private enum class DrillPhase { SETUP, COUNTDOWN, RUNNING, INPUT, RESULT, TRUE_COUNT }
 
 private val CardListSaver: Saver<List<CardRank>, Any> = listSaver(
     save = { cards -> cards.map { it.ordinal } },
@@ -72,6 +77,9 @@ fun DrillDialog(
     // Everything is saveable so a rotation resumes the drill where it was instead of
     // dropping back to SETUP (the dialog itself is reopened from saved state).
     var phase by rememberSaveable { mutableStateOf(DrillPhase.SETUP) }
+    var mode by rememberSaveable { mutableStateOf(DrillMode.RUNNING_COUNT) }
+    var deckEstimate by rememberSaveable { mutableStateOf(DeckEstimate.HALF_DECKS) }
+    var round by rememberSaveable(stateSaver = TrueCountRoundSaver) { mutableStateOf(TrueCountRound(emptyList())) }
     var drillSize by rememberSaveable { mutableStateOf(DrillConfig().size) }
     var drillSpeed by rememberSaveable { mutableStateOf(DrillConfig().speed) }
     val config = DrillConfig(size = drillSize, speed = drillSpeed)
@@ -96,7 +104,8 @@ fun DrillDialog(
     }
     val drillInProgress = phase == DrillPhase.COUNTDOWN ||
         phase == DrillPhase.RUNNING ||
-        phase == DrillPhase.INPUT
+        phase == DrillPhase.INPUT ||
+        (phase == DrillPhase.TRUE_COUNT && !round.isFinished)
     val canSubmit = userInput.toDoubleOrNull() != null
     val submit = {
         // The phase check stops a double tap (button and keyboard Done) recording a drill twice.
@@ -117,6 +126,17 @@ fun DrillDialog(
         }
     }
 
+    // startedAtMs is when the question came up. The keyboard's Done key runs whichever of these the
+    // button shows, so a round can be played without leaving the answer field.
+    val submitTrueCount = {
+        userInput.toIntOrNull()?.let { round = round.answer(it, System.currentTimeMillis() - startedAtMs) }
+    }
+    val nextTrueCount = {
+        round = round.next()
+        userInput = ""
+        startedAtMs = System.currentTimeMillis()
+    }
+
     AlertDialog(
         // Back or a stray tap outside the dialog shouldn't throw away a drill that is running or
         // waiting for its answer; the Close button still ends it on purpose.
@@ -125,11 +145,16 @@ fun DrillDialog(
         text = {
             when (phase) {
                 DrillPhase.SETUP -> SetupContent(
+                    system = system,
+                    mode = mode,
+                    onModeChanged = { mode = it },
                     config = config,
                     onConfigChanged = {
                         drillSize = it.size
                         drillSpeed = it.speed
-                    }
+                    },
+                    deckEstimate = deckEstimate,
+                    onDeckEstimateChanged = { deckEstimate = it }
                 )
                 DrillPhase.COUNTDOWN -> CountdownContent(value = countdownValue)
                 DrillPhase.RUNNING -> RunningContent(
@@ -143,21 +168,50 @@ fun DrillDialog(
                     onSubmit = submit
                 )
                 DrillPhase.RESULT -> result?.let { ResultContent(it) }
+                DrillPhase.TRUE_COUNT -> TrueCountContent(
+                    round = round,
+                    userInput = userInput,
+                    // The answer stays on screen with its feedback.
+                    onUserInputChanged = { if (!round.isAnswered) userInput = it },
+                    onSubmit = { if (round.isAnswered) nextTrueCount() else submitTrueCount() }
+                )
             }
         },
         confirmButton = {
             when (phase) {
                 DrillPhase.SETUP -> Button(onClick = {
-                    cards = DrillEngine.generateCards(config.size)
-                    currentIndex = 0
-                    countdownValue = 3
                     userInput = ""
-                    submittedCount = null
-                    phase = DrillPhase.COUNTDOWN
+                    when (mode) {
+                        DrillMode.RUNNING_COUNT -> {
+                            cards = DrillEngine.generateCards(config.size)
+                            currentIndex = 0
+                            countdownValue = 3
+                            submittedCount = null
+                            phase = DrillPhase.COUNTDOWN
+                        }
+                        DrillMode.TRUE_COUNT -> {
+                            round = TrueCountDrill.newRound(system, deckEstimate)
+                            startedAtMs = System.currentTimeMillis()
+                            phase = DrillPhase.TRUE_COUNT
+                        }
+                    }
                 }) { Text(stringResource(Res.string.drill_start)) }
                 DrillPhase.INPUT -> Button(enabled = canSubmit, onClick = submit) { Text(stringResource(Res.string.drill_submit)) }
                 DrillPhase.RESULT -> Button(onClick = { phase = DrillPhase.SETUP }) {
                     Text(stringResource(Res.string.drill_run_again))
+                }
+                DrillPhase.TRUE_COUNT -> when {
+                    round.isFinished -> Button(onClick = { phase = DrillPhase.SETUP }) {
+                        Text(stringResource(Res.string.drill_run_again))
+                    }
+                    round.isAnswered -> Button(onClick = nextTrueCount) {
+                        Text(
+                            stringResource(if (round.isLastQuestion) Res.string.quiz_see_results else Res.string.quiz_next)
+                        )
+                    }
+                    else -> Button(enabled = userInput.toIntOrNull() != null, onClick = { submitTrueCount() }) {
+                        Text(stringResource(Res.string.drill_submit))
+                    }
                 }
                 else -> {}
             }
@@ -215,6 +269,65 @@ private fun DrillTitle(systemName: String) {
 
 @Composable
 private fun SetupContent(
+    system: CountingSystem,
+    mode: DrillMode,
+    onModeChanged: (DrillMode) -> Unit,
+    config: DrillConfig,
+    onConfigChanged: (DrillConfig) -> Unit,
+    deckEstimate: DeckEstimate,
+    onDeckEstimateChanged: (DeckEstimate) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(stringResource(Res.string.drill_mode), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DrillMode.entries.forEach { entry ->
+                FilterChip(
+                    selected = mode == entry,
+                    enabled = entry != DrillMode.TRUE_COUNT || system.usesTrueCount(),
+                    onClick = { onModeChanged(entry) },
+                    label = { ChipLabel(stringResource(entry.labelRes)) }
+                )
+            }
+        }
+        if (!system.usesTrueCount()) {
+            Text(
+                stringResource(Res.string.drill_no_true_count, system.displayName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        when (mode) {
+            DrillMode.RUNNING_COUNT -> RunningCountSetup(config, onConfigChanged)
+            DrillMode.TRUE_COUNT -> TrueCountSetup(deckEstimate, onDeckEstimateChanged)
+        }
+    }
+}
+
+@Composable
+private fun TrueCountSetup(
+    deckEstimate: DeckEstimate,
+    onDeckEstimateChanged: (DeckEstimate) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            stringResource(Res.string.drill_true_count_instructions),
+            style = MaterialTheme.typography.bodySmall
+        )
+        Text(stringResource(Res.string.drill_decks_left), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DeckEstimate.entries.forEach { estimate ->
+                FilterChip(
+                    selected = deckEstimate == estimate,
+                    onClick = { onDeckEstimateChanged(estimate) },
+                    label = { ChipLabel(stringResource(estimate.labelRes)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RunningCountSetup(
     config: DrillConfig,
     onConfigChanged: (DrillConfig) -> Unit
 ) {
@@ -315,6 +428,19 @@ private fun InputContent(
     onUserInputChanged: (String) -> Unit,
     onSubmit: () -> Unit
 ) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.drill_question), style = MaterialTheme.typography.bodyMedium)
+        CountField(userInput = userInput, onUserInputChanged = onUserInputChanged, onSubmit = onSubmit)
+    }
+}
+
+/** The answer field, with a ± button and the keyboard open. */
+@Composable
+internal fun CountField(
+    userInput: String,
+    onUserInputChanged: (String) -> Unit,
+    onSubmit: () -> Unit
+) {
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     // Open the keyboard straight away; the answer is the only thing left to do.
@@ -322,31 +448,28 @@ private fun InputContent(
         focusRequester.requestFocus()
         keyboardController?.show()
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.drill_question), style = MaterialTheme.typography.bodyMedium)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            // Some number keyboards have no '-' key, and many answers are negative.
-            FilledTonalButton(onClick = { onUserInputChanged(toggleSign(userInput)) }) {
-                Text("±", style = MaterialTheme.typography.titleMedium)
-            }
-            OutlinedTextField(
-                value = userInput,
-                onValueChange = { input -> onUserInputChanged(input.filter { it.isDigit() || it == '-' || it == '.' }) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(onDone = { onSubmit() }),
-                modifier = Modifier
-                    .weight(1f)
-                    .focusRequester(focusRequester)
-            )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        // Some number keyboards have no '-' key, and many answers are negative.
+        FilledTonalButton(onClick = { onUserInputChanged(toggleSign(userInput)) }) {
+            Text("±", style = MaterialTheme.typography.titleMedium)
         }
+        OutlinedTextField(
+            value = userInput,
+            onValueChange = { input -> onUserInputChanged(input.filter { it.isDigit() || it == '-' || it == '.' }) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = ImeAction.Done
+            ),
+            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+        )
     }
 }
 
@@ -413,6 +536,18 @@ private fun CardRank.toDrillLabel(): String = when (this) {
     CardRank.KING -> "K"
     CardRank.ACE -> "A"
 }
+
+private val DrillMode.labelRes: StringResource
+    get() = when (this) {
+        DrillMode.RUNNING_COUNT -> Res.string.drill_running_count
+        DrillMode.TRUE_COUNT -> Res.string.quiz_true_count
+    }
+
+private val DeckEstimate.labelRes: StringResource
+    get() = when (this) {
+        DeckEstimate.WHOLE_DECKS -> Res.string.drill_estimate_whole_decks
+        DeckEstimate.HALF_DECKS -> Res.string.drill_estimate_half_decks
+    }
 
 internal val DrillSize.labelRes: StringResource
     get() = when (this) {

@@ -2,6 +2,9 @@ package com.vectorlogic.blackjackcounter.domain.drill
 
 import com.vectorlogic.blackjackcounter.domain.model.CardRank
 
+/** What a drill practices: keeping the count, or turning it into a true count. */
+enum class DrillMode { RUNNING_COUNT, TRUE_COUNT }
+
 enum class DrillSpeed(val intervalMs: Long) {
     SLOW(1500L),
     MEDIUM(1000L),
