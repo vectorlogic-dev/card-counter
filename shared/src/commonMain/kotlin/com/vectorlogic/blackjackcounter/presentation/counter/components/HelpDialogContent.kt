@@ -31,7 +31,8 @@ import com.vectorlogic.blackjackcounter.presentation.counter.systemTraitsLabel
 fun HelpDialogContent(
     countingSystemGuides: List<CountingSystemGuide>,
     tableRules: TableRules,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showKeyboard: Boolean = false
 ) {
     Column(
         modifier = modifier
@@ -41,6 +42,7 @@ fun HelpDialogContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         HelpHeaderCard(tableRules = tableRules)
+        if (showKeyboard) KeyboardCard()
         CurrentRulesCard(tableRules = tableRules)
         StrategyGuideCard()
 
@@ -83,6 +85,31 @@ private fun HelpHeaderCard(tableRules: TableRules) {
                     tableRules.dealerSoft17Rule.toLabel(),
                     tableRules.dealerPeekRule.toLabel()
                 ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun KeyboardCard() {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = stringResource(Res.string.help_keyboard_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            RuleLine(stringResource(Res.string.help_keyboard_ace), "A")
+            RuleLine(stringResource(Res.string.help_keyboard_low_cards), "2–9")
+            RuleLine(stringResource(Res.string.help_keyboard_tens), "0, T, J, Q, K")
+            RuleLine(stringResource(Res.string.undo), stringResource(Res.string.help_keyboard_undo_keys))
+            Text(
+                text = stringResource(Res.string.help_keyboard_paused),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -147,6 +174,10 @@ private fun StrategyGuideCard() {
             GuideEntry(
                 title = stringResource(Res.string.help_cheat_sheet),
                 body = stringResource(Res.string.help_cheat_sheet_body)
+            )
+            GuideEntry(
+                title = stringResource(Res.string.drill_title),
+                body = stringResource(Res.string.help_drill_body)
             )
             GuideEntry(
                 title = stringResource(Res.string.quiz_title),

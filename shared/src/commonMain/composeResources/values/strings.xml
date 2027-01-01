@@ -84,6 +84,27 @@
     <string name="drill_result_perfect">PERFECT</string>
     <string name="drill_result_cards">Cards</string>
     <string name="drill_result_cards_per_second">%1$s cards/sec</string>
+    <string name="drill_mode">Practice</string>
+    <string name="drill_running_count">Running count</string>
+    <!-- %1$s is KO or ReKO -->
+    <string name="drill_no_true_count">%1$s plays by its running count, so there is no true count to practice.</string>
+    <!-- True count drill: a running count and the decks left; the player divides. -->
+    <string name="drill_true_count_instructions">Divide the running count by the decks left, then round down to a whole number: +2.9 is +2, and -0.5 is -1.</string>
+    <string name="drill_decks_left">Decks left</string>
+    <string name="drill_estimate_whole_decks">Whole decks</string>
+    <string name="drill_estimate_half_decks">Half decks</string>
+    <!-- %1$s is the running count and %2$s the decks left, e.g. What's +8 ÷ 2.5, rounded down? -->
+    <string name="drill_true_count_question">What's %1$s ÷ %2$s, rounded down?</string>
+    <!-- %1$s is the right true count, e.g. +2 -->
+    <string name="drill_true_count_wrong">The true count is %1$s</string>
+    <!-- Running count ÷ decks left = true count, e.g. +6 ÷ 2 = +3 -->
+    <string name="drill_true_count_working_exact">%1$s ÷ %2$s = %3$s</string>
+    <!-- As above with the whole number to use, e.g. -4 ÷ 2.5 = -1.6, rounded down to -2 -->
+    <string name="drill_true_count_working">%1$s ÷ %2$s = %3$s, rounded down to %4$s</string>
+    <string name="drill_true_count_you_said">You said %1$s</string>
+    <!-- %1$s is a number of seconds such as 3.4 -->
+    <string name="drill_true_count_average">%1$s seconds per answer</string>
+    <string name="help_drill_body">Menu &gt; Drill Mode. Running count: cards flash by and you enter the final count; results go to Practice Stats. True count: ten running counts to divide by the decks left, rounded down.</string>
 
     <!-- Main screen dialogs -->
     <string name="reset">Reset</string>
@@ -133,6 +154,8 @@
     <!-- Count pad -->
     <string name="count_pad">COUNT PAD</string>
     <string name="count_pad_hint">Tap cards as they land</string>
+    <!-- Desktop only: the keys that add cards -->
+    <string name="count_pad_hint_keyboard">Click, or type A, 2–9, 0</string>
     <string name="undo">Undo</string>
 
     <!-- Shoe card -->
@@ -212,6 +235,13 @@
     <string name="help_reference_line_3">The Strategy Chart and cheat sheet follow the current table rules below.</string>
     <!-- %1$s is the soft 17 rule, %2$s the peek rule -->
     <string name="help_current_core_rule">Current core rule: %1$s, %2$s.</string>
+    <!-- Keyboard shortcuts, shown in the desktop app only -->
+    <string name="help_keyboard_title">Keyboard</string>
+    <string name="help_keyboard_ace">Ace</string>
+    <string name="help_keyboard_low_cards">2 to 9</string>
+    <string name="help_keyboard_tens">10 to K</string>
+    <string name="help_keyboard_undo_keys">Backspace, Ctrl+Z or Cmd+Z</string>
+    <string name="help_keyboard_paused">Keys add cards only while nothing is open over the counter.</string>
     <string name="help_current_rules">Current Table Rules</string>
     <string name="help_rule_dealer_soft_17">Dealer soft 17</string>
     <string name="help_rule_dealer_peek">Dealer peek</string>
@@ -336,5 +366,5 @@
     <string name="stats_clear_title">Clear practice stats?</string>
     <string name="stats_clear_message">This deletes every drill and quiz result saved on this device. It can't be undone.</string>
     <string name="stats_clear_confirm">Clear</string>
-    <string name="help_stats_body">Menu &gt; Practice Stats. Every finished drill and quiz round is saved on this device, so you can see how often you're exact, at which speeds, and which index plays you miss most.</string>
+    <string name="help_stats_body">Menu &gt; Practice Stats. Every finished running count drill and quiz round is saved on this device, so you can see how often you're exact, at which speeds, and which index plays you miss most.</string>
 </resources>

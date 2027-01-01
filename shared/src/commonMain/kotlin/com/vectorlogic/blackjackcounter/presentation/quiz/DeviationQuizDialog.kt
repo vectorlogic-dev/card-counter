@@ -229,8 +229,9 @@ private fun QuestionContent(
     }
 }
 
+/** A labelled value in the box that sets a question; also used by the true count drill. */
 @Composable
-private fun HandFact(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun HandFact(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             label,

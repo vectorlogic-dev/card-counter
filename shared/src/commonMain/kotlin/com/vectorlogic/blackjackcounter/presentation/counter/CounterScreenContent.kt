@@ -64,6 +64,7 @@ fun CounterScreenContent(
     onQuizClick: () -> Unit,
     onStatsClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showKeyboardHint: Boolean = false,
     snackbarHost: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(
@@ -139,6 +140,7 @@ fun CounterScreenContent(
                 onCardSelected = onCardSelected,
                 onFaceCardsSelected = onFaceCardsSelected,
                 onUndo = onUndo,
+                showKeyboardHint = showKeyboardHint,
                 compact = compactLayout
             )
         }

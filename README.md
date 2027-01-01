@@ -44,9 +44,16 @@ It supports multiple counting systems, rule-aware strategy guidance, and a compa
      and the newest (the one Undo removes) is highlighted
    - `Recent Cards` panel for a longer history
    - `Reset Count` to reset shoe depth and count state (asks to confirm when there are cards or shoe progress to lose)
-   - `Menu` -> `Drill Mode` for timed running-count practice
+   - `Menu` -> `Drill Mode` for timed running-count practice and true count conversion
    - `Menu` -> `Practice Stats` to see drill and quiz results over time
    - For `KO` / `ReKO`, reset returns to the deck-specific initial running count (IRC)
+
+## Keyboard Shortcuts (Desktop)
+- `A` adds an ace, `2` to `9` add their card, and `0`, `T`, `J`, `Q` or `K` press the `10-K` button.
+  The number pad works too, and `1` does nothing, so typing `10` adds one card
+- `Backspace`, `Ctrl+Z` or `Cmd+Z` undoes the last card
+- Holding a key adds one card, not a run of them
+- Keys do nothing to the count while the menu, a dialog or the Strategy Chart is open
 
 ## Bet Units Explained
 The app recommends a unit size from the ramp `1-2-4-8-12`.
@@ -146,6 +153,19 @@ All counting systems are available in the app at no extra cost.
 
 ## Drill Mode
 - Open from `Menu` -> `Drill Mode`; drills use the currently selected counting system
+- Pick what to practice: `Running count` or `True count`
+
+True count (not offered for KO and ReKO, which have none):
+- Ten questions a round, each a running count and the decks left, in whole or half decks
+- Counts come from dealing a shuffled six-deck shoe down to that point, so they are ones you could meet
+- Answer with the true count rounded down to a whole number: `+2.9` is `+2` and `-0.5` is `-1`, which
+  is when the app applies whole-number indices (see "Which true count is compared")
+- Each answer shows the working; the end of the round gives the score, the average time per answer and
+  the misses to review
+- A round survives rotation, and Back or an accidental outside tap doesn't end it
+- Rounds aren't saved to Practice Stats yet
+
+Running count:
 - Pick a length (½ deck / 1 deck / 1½ decks) and a speed (Slow / Medium / Fast)
 - Cards are dealt from a shuffled real shoe, so a one-deck drill is an actual deck (Hi-Lo nets `0`)
 - Each card is followed by a short blank, so the same rank twice in a row still reads as two cards;
@@ -170,7 +190,7 @@ All counting systems are available in the app at no extra cost.
 - A round survives rotation and isn't cancelled by Back or an accidental outside tap
 
 ## Practice Stats
-- Open from `Menu` -> `Practice Stats`; every finished drill and quiz round is saved on the device
+- Open from `Menu` -> `Practice Stats`; every finished running count drill and quiz round is saved on the device
 - Drills: how many, the share exact overall and over the last 10, a dot per drill for the last 20
   (filled when exact), the average miss, exact drills by speed, and the five most recent
 - Quiz: rounds played, the share of answers right, the best round, the three hands missed most,
