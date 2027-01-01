@@ -3,6 +3,8 @@
 Counting Edge: Card Counter is a Compose Multiplatform training app for live card-count practice, on Android and as a desktop app for Windows and macOS.
 It supports multiple counting systems, rule-aware strategy guidance, and a compact one-screen workflow.
 
+[![Donate on Ko-fi](https://img.shields.io/badge/Donate-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/countingedge)
+
 ## Current Release
 - Version: `1.2.0`
 - Version code: `11`
@@ -304,6 +306,8 @@ Signed release APKs are published to the [GitHub Releases page](https://github.c
 3. Open the file and tap **Install**.
 
 Installing a new release over an older one preserves app data (same package, same signing key).
+
+Counting Edge is free, with no ads and nothing to unlock. If it helps you, you can [donate on Ko-fi](https://ko-fi.com/countingedge). It's optional, and the app is the same either way.
 
 ### Publishing a new release (maintainers)
 
