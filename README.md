@@ -259,7 +259,7 @@ macOS/Linux:
 Desktop (any OS):
 - `./gradlew -PcountingEdge.desktop=true :desktop:run`
 - `./gradlew -PcountingEdge.desktop=true :shared:desktopTest :desktop:test`
-- `./gradlew -PcountingEdge.desktop=true :desktop:packageDistributionForCurrentOS` (`.dmg` on macOS, `.msi` on Windows)
+- `./gradlew -PcountingEdge.desktop=true :desktop:packageDistributionForCurrentOS` (`.dmg` on macOS, `.msi` on Windows, `.deb` on Linux)
 
 ## Release Checklist
 - Verify tests and lint pass: `./gradlew testDebugUnitTest :shared:testAndroidHostTest lintRelease`
@@ -268,7 +268,7 @@ Desktop (any OS):
 
 ## Privacy Policy
 - Privacy policy source: [docs/privacy-policy.md](docs/privacy-policy.md); the hosted copy is at [blackjackcounter.app/privacy-policy.html](https://blackjackcounter.app/privacy-policy.html).
-- The app stores session state and practice results locally only (SharedPreferences on Android, `.properties` files in the app-data folder on Windows and macOS). Nothing is transmitted off-device by the app itself.
+- The app stores session state and practice results locally only (SharedPreferences on Android, `.properties` files in the app-data folder on Windows, macOS and Linux). Nothing is transmitted off-device by the app itself.
 
 ## Project Structure
 Shared code lives in `shared/src/commonMain/kotlin/com/vectorlogic/blackjackcounter/` (tests in `shared/src/commonTest`, run on Android and the desktop JVM):
@@ -289,7 +289,7 @@ Shared code lives in `shared/src/commonMain/kotlin/com/vectorlogic/blackjackcoun
 
 Platform code:
 - `app/`: the Android app (`MainActivity`, SharedPreferences storage, smoke test)
-- `desktop/`: the Windows and macOS app (window, app-data storage, installer packaging)
+- `desktop/`: the Windows, macOS and Linux app (window, app-data storage, installer packaging)
 
 ## Notes
 - Deck safety floor is enforced to avoid divide-by-zero behavior.
@@ -299,7 +299,7 @@ Platform code:
 
 ## Download
 
-Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). From v1.2.0 each release also carries a Windows `.msi` and a macOS `.dmg` (Apple silicon), built by [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml). They aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch; [blackjackcounter.app/download](https://blackjackcounter.app/download) has the steps. To install on Android:
+Signed release APKs are published to the [GitHub Releases page](https://github.com/vectorlogic-dev/card-counter/releases). From v1.2.0 each release also carries a Windows `.msi` and a macOS `.dmg` (Apple silicon), built by [`.github/workflows/desktop.yml`](.github/workflows/desktop.yml). Releases after v1.2.0 also carry 64-bit Linux builds: a `.deb` (Ubuntu 24.04, Debian 13 and newer) and a portable `.tar.gz`. The Windows and macOS installers aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch; [blackjackcounter.app/download](https://blackjackcounter.app/download) has the steps. To install on Android:
 
 1. Download the `.apk` file onto your device.
 2. Allow installation from unknown sources for your browser/file manager (one-time Android prompt).

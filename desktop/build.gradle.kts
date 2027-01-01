@@ -1,6 +1,6 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
-// The Windows and macOS app: a window around the shared Compose UI, with saves in the user's
+// The Windows, macOS and Linux app: a window around the shared Compose UI, with saves in the user's
 // app-data folder. Only included when countingEdge.desktop=true (see settings.gradle.kts).
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -30,7 +30,7 @@ compose.desktop {
         mainClass = "com.vectorlogic.blackjackcounter.desktop.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             // Beyond the default java.base/java.desktop: jdeps on the runtime classpath also lists
             // jdk.unsupported (sun.misc.Unsafe) and java.instrument (kotlinx-coroutines).
             modules("java.instrument", "jdk.unsupported")
@@ -53,6 +53,13 @@ compose.desktop {
                 menuGroup = "Counting Edge"
                 shortcut = true
                 iconFile.set(project.file("icons/CountingEdge.ico"))
+            }
+            linux {
+                // jpackage turns "Counting Edge" into the package name and folder "counting-edge".
+                shortcut = true
+                menuGroup = "Education"
+                appCategory = "education"
+                iconFile.set(project.file("icons/CountingEdge.png"))
             }
         }
     }
